@@ -2,7 +2,7 @@
 **Author:** AntiGravity Autonomous AI Systems  
 **Date:** June 14, 2026  
 **Target:** CardioAI ECG Diagnostic Framework  
-**Status:** ✅ **APPROVED FOR CLINICAL COHORT VALIDATION**
+**Status:** ⚠️ **READY FOR EXTERNAL VALIDATION (CLINICAL LOCK ACTIVE)**
 
 ---
 
@@ -104,7 +104,7 @@ We executed three modeling architectures on the 1D PTB-XL physiological data:
 ### 3.3 Rejection of the Multimodal "Heartbreaker" Model
 The demographics-fused multimodal model (Heartbreaker) was rejected based on the out-of-fold metrics:
 - **ECG-Only Baseline:** **0.9243** ROC-AUC
-- **Multimodal (ECG + Age + Sex + BMI):** **0.9238** ROC-AUC
+- **Multimodal (ECG + Age + Sex + BMI):** **0.9238** ROC-AUC (varying between 0.9238 and 0.9244 depending on preprocessor random fold splits, representing zero statistical lift over the raw ECG-only baseline).
 - **Audit Finding:** Demographic fusion provided *zero statistical lift* over the raw physiological signal. Fusing demographics also introduces lookahead leaks (transcription dates, clinician workflow proxies). Clinical safety and scientific parsimony dictate using the ECG-only baseline.
 
 ---
@@ -138,6 +138,10 @@ We ran permutation tests on the structured metadata variables to measure their d
 - **Shuffled Axis Features:** AUC drops to **0.9092** (Drop: **+0.0139**)
 - **Shuffled Noise Flags:** AUC drops to **0.9233** (Drop: **-0.0003**)
 - **Shuffled Validated Flags:** AUC drops to **0.9228** (Drop: **+0.0003**)
+
+> [!CAUTION]
+> **Clinical Leak in Axis Features:**  
+> While the permutation test shows a minor drop (+0.0139) when shuffling "Heart Axis" columns, the audit confirmed that the `heart_axis` variable is clinically transcribed from the cardiologist reports. It is therefore classified as a lookup leak. In the production CardioAI™ framework, **all heart_axis features have been demoted and are strictly excluded from the active inference model** to prevent leakage propagation.
 
 ---
 

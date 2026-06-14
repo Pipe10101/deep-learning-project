@@ -6,6 +6,111 @@ import seaborn as sns
 from sklearn.metrics import confusion_matrix
 import tensorflow as tf
 from tensorflow.keras import layers, models
+from matplotlib.patches import FancyBboxPatch
+
+# ─── Colour palette (matches project dark-professional theme) ───────────────
+C = {
+    "navy":    "#1a2744",
+    "teal":    "#00bcd4",
+    "coral":   "#e05c5c",
+    "amber":   "#f4a261",
+    "sky":     "#4fc3f7",
+    "lavender":"#b39ddb",
+    "green":   "#66bb6a",
+    "bg":      "#111827",
+    "card":    "#1e2a3b",
+    "text":    "#e2e8f0",
+    "grid":    "#2a3a55",
+    "white":   "#ffffff",
+}
+
+def fig_multiclass_architecture():
+    fig, ax = plt.subplots(figsize=(12.5, 4.5))
+    ax.set_xlim(0, 14.5)
+    ax.set_ylim(-0.5, 3.5)
+    ax.axis("off")
+    ax.set_title("CardioAI™ 1D ResNet Multiclass Classifier Architecture", pad=14, fontweight="bold", color=C["white"])
+    fig.patch.set_facecolor(C["bg"])
+    ax.set_facecolor(C["card"])
+
+    def box(x, y, w, h, label, sublabel="", color=C["teal"], fontsize=9):
+        # 3D Drop Shadow
+        shadow = FancyBboxPatch((x + 0.05, y - 0.05), w, h,
+                               boxstyle="round,pad=0.08",
+                               linewidth=0, facecolor="#090d16", alpha=0.5, zorder=1)
+        ax.add_patch(shadow)
+        
+        # Main Box
+        rect = FancyBboxPatch((x, y), w, h,
+                               boxstyle="round,pad=0.08",
+                               linewidth=2.0, edgecolor=color,
+                               facecolor=C["card"], zorder=2)
+        ax.add_patch(rect)
+        
+        # Labels
+        ax.text(x + w / 2, y + h / 2 + (0.12 if sublabel else 0),
+                label, ha="center", va="center",
+                fontsize=fontsize, fontweight="bold", color=C["white"], zorder=3)
+        if sublabel:
+            ax.text(x + w / 2, y + h / 2 - 0.22,
+                    sublabel, ha="center", va="center",
+                    fontsize=7.5, color=C["text"], zorder=3)
+
+    def arrow(x1, x2, y1=1.75, y2=1.75, color=C["teal"]):
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
+                    arrowprops=dict(arrowstyle="-|>", color=color, lw=2.0, mutation_scale=14),
+                    zorder=2)
+
+    def skip_arrow(x1, x2, y_base=3.0, rad=-0.25, color=C["lavender"]):
+        from matplotlib.patches import FancyArrowPatch
+        arrow_patch = FancyArrowPatch(
+            (x1 + 0.4, y_base), (x2 - 0.2, y_base),
+            connectionstyle=f"arc3,rad={rad}",
+            arrowstyle="-|>", mutation_scale=12,
+            color=color, lw=1.8, ls="--", zorder=3
+        )
+        ax.add_patch(arrow_patch)
+
+    # Input
+    box(0.1,  1.0, 1.5, 1.5, "Input\n(1000, 12)", "12-Lead ECG", color=C["sky"])
+    arrow(1.6, 2.2)
+
+    # Initial Conv
+    box(2.2,  0.8, 1.6, 1.9, "Conv1D\n32 × k15", "BN → ReLU", color=C["teal"])
+    arrow(3.8, 4.5)
+
+    # Residual Block 1
+    box(4.5,  0.5, 2.5, 2.5, "Residual Block 1",
+        "Conv1D 64×k11 → BN → ReLU → Drop(0.2)\nConv1D 64×k11 → BN → Add → ReLU\nMaxPool × 2",
+        color=C["lavender"], fontsize=8)
+    skip_arrow(4.5, 7.0, y_base=3.0, rad=-0.3, color=C["lavender"])
+    ax.text(5.75, 3.25, "Skip (Conv1D 64×1)", fontsize=7.5, color=C["lavender"], ha="center")
+    arrow(7.0, 7.8)
+
+    # Residual Block 2
+    box(7.8,  0.5, 2.5, 2.5, "Residual Block 2",
+        "Conv1D 128×k7 → BN → ReLU → Drop(0.2)\nConv1D 128×k7 → BN → Add → ReLU\nECG_128d_Embedding",
+        color=C["lavender"], fontsize=8)
+    skip_arrow(7.8, 10.3, y_base=3.0, rad=-0.3, color=C["lavender"])
+    ax.text(9.05, 3.25, "Skip (Conv1D 128×1)", fontsize=7.5, color=C["lavender"], ha="center")
+    arrow(10.3, 11.0)
+
+    # Classifier head
+    box(11.0, 0.9, 1.6, 1.7, "Dense 64\nDrop(0.5)", "ReLU activation", color=C["amber"])
+
+    # 5 output sigmoid nodes representing classes stacked vertically
+    classes = ["NORM", "MI", "STTC", "CD", "HYP"]
+    y_coords = [2.6, 2.15, 1.7, 1.25, 0.8]
+    
+    for label, y_c in zip(classes, y_coords):
+        box(13.1, y_c - 0.15, 1.0, 0.35, label, "", color=C["green"])
+        arrow(12.6, 13.1, 1.75, y_c, color=C["green"])
+
+    fig.tight_layout()
+    os.makedirs('reports/figures', exist_ok=True)
+    plt.savefig('reports/figures/multiclass_architecture.png', dpi=300, facecolor=C["bg"])
+    plt.close()
+    print("Saved reports/figures/multiclass_architecture.png (Custom Native Diagram)")
 
 SUPERCLASSES = ['NORM', 'MI', 'STTC', 'CD', 'HYP']
 
@@ -57,8 +162,18 @@ def main():
         df = pd.read_csv(metadata_path)
         probs = np.load(probs_path)
         
-        y_true = []
+        # Filter to indices where record physically exists on disk
+        base_dir = 'data/raw'
+        valid_indices = []
         for i, row in df.iterrows():
+            record_path = os.path.join(base_dir, row['filename_lr'])
+            if os.path.exists(record_path + '.hea'):
+                valid_indices.append(i)
+                
+        df_valid = df.iloc[valid_indices].reset_index(drop=True)
+        
+        y_true = []
+        for i, row in df_valid.iterrows():
             y_true.append([row[f'label_{sc}'] for sc in SUPERCLASSES])
         y_true = np.array(y_true)
         
@@ -84,14 +199,7 @@ def main():
         print(f"Saved {cm_path}")
         
     # 2. Generate Architecture Diagram
-    model = build_multiclass_resnet_1d()
-    try:
-        tf.keras.utils.plot_model(model, to_file='reports/figures/multiclass_architecture.png', 
-                                  show_shapes=True, show_layer_names=True, dpi=300)
-        print("Saved reports/figures/multiclass_architecture.png")
-    except Exception as e:
-        print("Could not plot model with Graphviz. Falling back to simple saving.")
-        print(e)
+    fig_multiclass_architecture()
         
 if __name__ == '__main__':
     main()

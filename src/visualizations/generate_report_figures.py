@@ -25,7 +25,7 @@ os.makedirs(OUT, exist_ok=True)
 # ─── Colour palette (matches project dark-professional theme) ───────────────
 C = {
     "navy":    "#1a2744",
-    "teal":    "#2ec4b6",
+    "teal":    "#00bcd4",
     "coral":   "#e05c5c",
     "amber":   "#f4a261",
     "sky":     "#4fc3f7",
@@ -320,30 +320,47 @@ def fig_architecture():
     ax.set_xlim(0, 14)
     ax.set_ylim(-0.5, 3.5)
     ax.axis("off")
-    ax.set_title("1D ResNet Architecture — ECG Binary Classifier (N=2000)", pad=14)
+    ax.set_title("CardioAI™ 1D ResNet Binary Classifier Architecture", pad=14, fontweight="bold")
 
     def box(x, y, w, h, label, sublabel="", color=C["teal"], fontsize=9):
+        # 3D Drop Shadow
+        shadow = FancyBboxPatch((x + 0.05, y - 0.05), w, h,
+                               boxstyle="round,pad=0.08",
+                               linewidth=0, facecolor="#090d16", alpha=0.5, zorder=1)
+        ax.add_patch(shadow)
+        
+        # Main Box (Dark-slate fill with branded colored border)
         rect = FancyBboxPatch((x, y), w, h,
                                boxstyle="round,pad=0.08",
-                               linewidth=1.5, edgecolor=color,
-                               facecolor=color + "33")
+                               linewidth=2.0, edgecolor=color,
+                               facecolor=C["card"], zorder=2)
         ax.add_patch(rect)
-        ax.text(x + w / 2, y + h / 2 + (0.1 if sublabel else 0),
+        
+        # Text labels on top of the box
+        ax.text(x + w / 2, y + h / 2 + (0.12 if sublabel else 0),
                 label, ha="center", va="center",
-                fontsize=fontsize, fontweight="bold", color=C["white"])
+                fontsize=fontsize, fontweight="bold", color=C["white"], zorder=3)
         if sublabel:
-            ax.text(x + w / 2, y + h / 2 - 0.2,
+            ax.text(x + w / 2, y + h / 2 - 0.22,
                     sublabel, ha="center", va="center",
-                    fontsize=7.5, color=C["text"])
+                    fontsize=7.5, color=C["text"], zorder=3)
 
-    def arrow(x1, x2, y=1.75):
+    def arrow(x1, x2, y=1.75, color=C["teal"]):
+        # Robust solid arrowheads for clear direction flow
         ax.annotate("", xy=(x2, y), xytext=(x1, y),
-                    arrowprops=dict(arrowstyle="->", color=C["grid"], lw=1.5))
+                    arrowprops=dict(arrowstyle="-|>", color=color, lw=2.0, mutation_scale=14),
+                    zorder=2)
 
-    def skip_arrow(x1, x2, y_top=3.0, y_bot=1.75, color=C["lavender"]):
-        ax.annotate("", xy=(x2, y_bot), xytext=(x2, y_top),
-                    arrowprops=dict(arrowstyle="->", color=color, lw=1.3))
-        ax.plot([x1, x2], [y_top, y_top], color=color, lw=1.3, ls="--")
+    def skip_arrow(x1, x2, y_base=3.0, rad=-0.25, color=C["lavender"]):
+        from matplotlib.patches import FancyArrowPatch
+        # Elegant curved bypass connection over the block
+        arrow_patch = FancyArrowPatch(
+            (x1 + 0.4, y_base), (x2 - 0.2, y_base),
+            connectionstyle=f"arc3,rad={rad}",
+            arrowstyle="-|>", mutation_scale=12,
+            color=color, lw=1.8, ls="--", zorder=3
+        )
+        ax.add_patch(arrow_patch)
 
     # Input
     box(0.1,  1.0, 1.5, 1.5, "Input\n(1000, 12)", "10s × 12 leads", color=C["sky"])
@@ -357,16 +374,16 @@ def fig_architecture():
     box(4.5,  0.5, 2.5, 2.5, "Residual Block 1",
         "Conv1D 64×k11 → BN → ReLU → Drop(0.2)\nConv1D 64×k11 → BN → Add → ReLU\nMaxPool × 2",
         color=C["lavender"], fontsize=8)
-    skip_arrow(4.5, 7.0, y_top=3.1, y_bot=1.75)   # skip connection
-    ax.text(5.5, 3.18, "Skip (Conv1D 64×1)", fontsize=7.5, color=C["lavender"])
+    skip_arrow(4.5, 7.0, y_base=3.0, rad=-0.3, color=C["lavender"])   # curved bypass
+    ax.text(5.75, 3.25, "Skip (Conv1D 64×1)", fontsize=7.5, color=C["lavender"], ha="center")
     arrow(7.0, 7.8)
 
     # Residual Block 2
     box(7.8,  0.5, 2.5, 2.5, "Residual Block 2",
         "Conv1D 128×k7 → BN → ReLU → Drop(0.2)\nConv1D 128×k7 → BN → Add → ReLU\nGlobalAvgPool",
         color=C["lavender"], fontsize=8)
-    skip_arrow(7.8, 10.3, y_top=3.1, y_bot=1.75)
-    ax.text(8.8, 3.18, "Skip (Conv1D 128×1)", fontsize=7.5, color=C["lavender"])
+    skip_arrow(7.8, 10.3, y_base=3.0, rad=-0.3, color=C["lavender"])   # curved bypass
+    ax.text(9.05, 3.25, "Skip (Conv1D 128×1)", fontsize=7.5, color=C["lavender"], ha="center")
     arrow(10.3, 11.0)
 
     # Classifier head
@@ -386,21 +403,30 @@ def fig_pipeline():
     ax.set_xlim(0, 13)
     ax.set_ylim(-0.5, 4.5)
     ax.axis("off")
-    ax.set_title("5-Fold Nested CV Training Pipeline", pad=14)
+    ax.set_title("CardioAI™ 5-Fold Nested CV Training Pipeline", pad=14, fontweight="bold")
 
     def box(x, y, w, h, text, color=C["teal"], fontsize=9):
+        # 3D Drop Shadow
+        shadow = FancyBboxPatch((x + 0.04, y - 0.04), w, h,
+                               boxstyle="round,pad=0.08",
+                               linewidth=0, facecolor="#090d16", alpha=0.5, zorder=1)
+        ax.add_patch(shadow)
+        
+        # Main Box (Dark-slate fill with branded colored border)
         rect = FancyBboxPatch((x, y), w, h,
                                boxstyle="round,pad=0.08",
-                               linewidth=1.2, edgecolor=color,
-                               facecolor=color + "25")
+                               linewidth=1.5, edgecolor=color,
+                               facecolor=C["card"], zorder=2)
         ax.add_patch(rect)
         ax.text(x + w / 2, y + h / 2, text,
                 ha="center", va="center", fontsize=fontsize,
-                color=C["white"], multialignment="center")
+                color=C["white"], multialignment="center", zorder=3)
 
     def arr(x1, x2, y=2.3):
+        # Branded solid arrow
         ax.annotate("", xy=(x2, y), xytext=(x1, y),
-                    arrowprops=dict(arrowstyle="->", color=C["teal"], lw=1.6))
+                    arrowprops=dict(arrowstyle="-|>", color=C["teal"], lw=1.8, mutation_scale=12),
+                    zorder=2)
 
     # Boxes
     box(0.1, 1.5, 1.9, 1.6,  "PTB-XL\n2000 Records\n1000N / 1000A",   color=C["sky"])

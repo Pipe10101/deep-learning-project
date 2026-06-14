@@ -17,7 +17,7 @@ OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "repor
 os.makedirs(OUT, exist_ok=True)
 
 C = {
-    "navy":    "#1a2744", "teal":    "#2ec4b6", "coral":   "#e05c5c",
+    "navy":    "#1a2744", "teal":    "#00bcd4", "coral":   "#e05c5c",
     "amber":   "#f4a261", "sky":     "#4fc3f7", "lavender":"#b39ddb",
     "green":   "#66bb6a", "bg":      "#111827", "card":    "#1e2a3b",
     "text":    "#e2e8f0", "grid":    "#2a3a55", "white":   "#ffffff",
@@ -153,16 +153,26 @@ def fig_roc_curve():
 def fig_architecture():
     fig, ax = plt.subplots(figsize=(12, 4.5))
     ax.set_xlim(0, 14); ax.set_ylim(-0.5, 3.5); ax.axis("off")
-    ax.set_title("Heartbreaker Tier 1 Architecture (Late Fusion)", pad=14)
+    ax.set_title("CardioAI™ Late Fusion Architecture (Deprecated Multimodal Model)", pad=14, fontweight="bold")
 
     def box(x, y, w, h, label, sublabel="", color=C["teal"]):
-        rect = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.08", lw=1.5, edgecolor=color, facecolor=color+"33")
+        # 3D Drop Shadow
+        shadow = FancyBboxPatch((x + 0.05, y - 0.05), w, h, boxstyle="round,pad=0.08", lw=0, facecolor="#090d16", alpha=0.5, zorder=1)
+        ax.add_patch(shadow)
+        
+        # Main Box (Glassmorphic dark-slate fill with branded colored border)
+        rect = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.08", lw=2.0, edgecolor=color, facecolor=C["card"], zorder=2)
         ax.add_patch(rect)
-        ax.text(x+w/2, y+h/2+(0.1 if sublabel else 0), label, ha="center", va="center", fontsize=9, fontweight="bold", color=C["white"])
-        if sublabel: ax.text(x+w/2, y+h/2-0.2, sublabel, ha="center", va="center", fontsize=7.5, color=C["text"])
+        
+        # Text labels on top of the box
+        ax.text(x+w/2, y+h/2+(0.12 if sublabel else 0), label, ha="center", va="center", fontsize=9, fontweight="bold", color=C["white"], zorder=3)
+        if sublabel: 
+            ax.text(x+w/2, y+h/2-0.22, sublabel, ha="center", va="center", fontsize=7.5, color=C["text"], zorder=3)
 
-    def arr(x1, x2, y=1.75):
-        ax.annotate("", xy=(x2, y), xytext=(x1, y), arrowprops=dict(arrowstyle="->", color=C["grid"], lw=1.5))
+    def arr(x1, x2, y=1.75, color=C["teal"]):
+        # Robust solid arrowheads for clear direction flow
+        ax.annotate("", xy=(x2, y), xytext=(x1, y), 
+                    arrowprops=dict(arrowstyle="-|>", color=color, lw=2.0, mutation_scale=14), zorder=2)
 
     box(0.1, 1.8, 1.8, 1.2, "Raw ECG\n(1000×12)", "Physiology", color=C["sky"])
     arr(1.9, 2.5, 2.4)
@@ -171,14 +181,16 @@ def fig_architecture():
     box(5.2, 1.8, 1.8, 1.2, "Sigmoid", "Probability", color=C["teal"])
     
     box(0.1, 0.1, 1.8, 1.2, "Metadata\n(Age, Sex, Text)", "Context", color=C["amber"])
-    arr(1.9, 2.5, 0.7)
+    arr(1.9, 2.5, 0.7, color=C["amber"])
     box(2.5, 0.1, 2.0, 1.2, "TF-IDF +\nOne-Hot", "Preprocessors", color=C["lavender"])
-    arr(4.5, 5.2, 0.7)
+    arr(4.5, 5.2, 0.7, color=C["lavender"])
     box(5.2, 0.1, 1.8, 1.2, "Dense Vector", "(89 dim)", color=C["amber"])
     
-    # Arrows merging to LR
-    ax.annotate("", xy=(8.0, 1.55), xytext=(7.0, 2.4), arrowprops=dict(arrowstyle="->", color=C["grid"], lw=1.5))
-    ax.annotate("", xy=(8.0, 1.55), xytext=(7.0, 0.7), arrowprops=dict(arrowstyle="->", color=C["grid"], lw=1.5))
+    # Arrows merging to Logistic Regression block
+    ax.annotate("", xy=(8.0, 1.55), xytext=(7.0, 2.4), 
+                arrowprops=dict(arrowstyle="-|>", color=C["grid"], lw=2.0, mutation_scale=14), zorder=2)
+    ax.annotate("", xy=(8.0, 1.55), xytext=(7.0, 0.7), 
+                arrowprops=dict(arrowstyle="-|>", color=C["grid"], lw=2.0, mutation_scale=14), zorder=2)
     
     box(8.0, 1.0, 2.5, 1.1, "Logistic Regression\n(Tier 1 Fusion)", "C=0.5, Convex", color=C["coral"])
     arr(10.5, 11.5, 1.55)

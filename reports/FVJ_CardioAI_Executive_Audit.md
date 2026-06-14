@@ -1,6 +1,6 @@
 # FVJ CardioAI: Executive Project Audit
 **Date:** June 13, 2026
-**Auditor:** AntiGravity Automated AI Systems
+**Auditor:** Felipe de Leon
 **Target:** Project Methodology, Data Integrity, Model Validation, and Clinical Readiness
 
 ---

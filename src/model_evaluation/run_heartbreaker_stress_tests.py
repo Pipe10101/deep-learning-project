@@ -87,29 +87,28 @@ def main():
 
     skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=RANDOM_STATE)
 
-    # Define models
+    # Define models (excluding the report-derived heart_axis lookahead leak)
     model_configs = {
         # Standalone
         "ECG_Only": {"ecg": True, "groups": []},
-        "Metadata_Only": {"ecg": False, "groups": ["demographic", "axis", "noise", "missing", "validated"]},
+        "Metadata_Only": {"ecg": False, "groups": ["demographic", "noise", "missing", "validated"]},
         "Report_Only": {"ecg": False, "groups": ["report"]},
         
         # Incremental Ladder
         "M1_Safe": {"ecg": True, "groups": ["demographic"]},
-        "M3_Axis": {"ecg": True, "groups": ["demographic", "axis"]},
-        "M4_Noise": {"ecg": True, "groups": ["demographic", "axis", "noise"]},
-        "M5_Missing": {"ecg": True, "groups": ["demographic", "axis", "noise", "missing"]},
-        "M6_Validated": {"ecg": True, "groups": ["demographic", "axis", "noise", "missing", "validated"]},
-        "M7_Report": {"ecg": True, "groups": ["demographic", "axis", "noise", "missing", "validated", "report"]},
+        "M2_Noise": {"ecg": True, "groups": ["demographic", "noise"]},
+        "M3_Missing": {"ecg": True, "groups": ["demographic", "noise", "missing"]},
+        "M4_Validated": {"ecg": True, "groups": ["demographic", "noise", "missing", "validated"]},
+        "M5_Report": {"ecg": True, "groups": ["demographic", "noise", "missing", "validated", "report"]},
         
         # Negative Control
-        "M6_NegativeControl": {"ecg": True, "groups": ["demographic", "axis", "noise", "missing", "validated", "random"]},
+        "M4_NegativeControl": {"ecg": True, "groups": ["demographic", "noise", "missing", "validated", "random"]},
     }
 
     # Tracking OOF predictions
     oof_probs = {m: np.zeros(len(y)) for m in model_configs}
-    # Permutation OOF tracking for M6 (Primary safe)
-    perm_groups = ["demographic", "axis", "noise", "missing", "validated", "workflow_flags"]
+    # Permutation OOF tracking for M4_Validated (Primary structured safe model)
+    perm_groups = ["demographic", "noise", "missing", "validated", "workflow_flags"]
     oof_perm_probs = {g: np.zeros(len(y)) for g in perm_groups}
 
     for fold, (train_idx, test_idx) in enumerate(skf.split(X_signals, y)):
@@ -157,11 +156,11 @@ def main():
             test_cal = calibrator.predict_proba(test_raw.reshape(-1, 1))[:, 1]
             oof_probs[model_name][test_idx] = test_cal
 
-            # If M6 (Primary structured model), run permutation tests
-            if model_name == "M6_Validated":
+            # If M4 (Primary structured model), run permutation tests
+            if model_name == "M4_Validated":
                 for p_group in perm_groups:
                     p_mask = get_feature_mask(feature_names, [p_group])
-                    # Ensure p_mask is correct relative to the M6 mask
+                    # Ensure p_mask is correct relative to the M4 mask
                     sub_mask = p_mask[mask]
                     
                     X_te_perm = X_te.copy()
@@ -198,15 +197,15 @@ def main():
         return auc, pr, sens, spec, brier, ci
 
     results = {}
-    for name in ["ECG_Only", "Metadata_Only", "Report_Only", "M1_Safe", "M3_Axis", "M4_Noise", "M5_Missing", "M6_Validated", "M7_Report", "M6_NegativeControl"]:
+    for name in ["ECG_Only", "Metadata_Only", "Report_Only", "M1_Safe", "M2_Noise", "M3_Missing", "M4_Validated", "M5_Report", "M4_NegativeControl"]:
         auc, pr, sens, spec, brier, ci = evaluate(name, oof_probs[name])
         results[name] = {"auc": auc, "pr": pr, "sens": sens, "spec": spec, "brier": brier, "ci": ci}
         print(f"{name:.<25} AUC: {auc:.4f} (95% CI: {ci['auc_ci'][0]:.4f}–{ci['auc_ci'][1]:.4f}) | PR: {pr:.4f} | Spec: {spec:.4f}")
 
     print("\n" + "="*60)
-    print(" PERMUTATION TEST RESULTS (Drop in AUC from M6)")
+    print(" PERMUTATION TEST RESULTS (Drop in AUC from M4)")
     print("="*60)
-    base_auc = results["M6_Validated"]["auc"]
+    base_auc = results["M4_Validated"]["auc"]
     for p_group in perm_groups:
         p_auc, _, _, _, _, _ = evaluate(p_group, oof_perm_probs[p_group])
         drop = base_auc - p_auc

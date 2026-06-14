@@ -98,7 +98,9 @@ def compile_md_to_pdf(md_path, pdf_path):
         leftMargin=54,
         rightMargin=54,
         topMargin=62,
-        bottomMargin=65
+        bottomMargin=65,
+        author="Felipe de Leon",
+        title="CardioAI Comprehensive Technical Audit & Validation Report"
     )
 
     styles = getSampleStyleSheet()

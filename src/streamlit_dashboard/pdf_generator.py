@@ -24,6 +24,8 @@ def safe_text(txt):
 
 def generate_pdf_report(patient_data, chart_bytes, predictions, thresholds, classes, verdict_title, verdict_text):
     pdf = PDFReport()
+    pdf.set_author('Felipe de Leon')
+    pdf.set_title('CardioAI ECG Diagnostic Report')
     pdf.add_page()
     
     # Patient Context

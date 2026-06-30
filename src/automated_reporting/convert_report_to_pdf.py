@@ -45,7 +45,7 @@ class BrandedCanvas(canvas.Canvas):
         # Draw Header
         self.setFont("Helvetica-Bold", 8)
         self.setFillColor(C["cyan"])
-        self.drawString(54, 755, "FVJ HEALTH-TECH | CARDIOAI(TM)")
+        self.drawString(54, 755, "FVJ HEALTH-TECH | HEARTBREAKER(TM)")
         self.setFont("Helvetica", 8)
         self.setFillColor(C["gray"])
         self.drawRightString(612 - 54, 755, "COMPREHENSIVE TECHNICAL AUDIT REPORT")
@@ -100,7 +100,7 @@ def compile_md_to_pdf(md_path, pdf_path):
         topMargin=62,
         bottomMargin=65,
         author="Felipe de Leon",
-        title="CardioAI Comprehensive Technical Audit & Validation Report"
+        title="Heartbreaker Comprehensive Technical Audit & Validation Report"
     )
 
     styles = getSampleStyleSheet()
@@ -388,6 +388,6 @@ def compile_md_to_pdf(md_path, pdf_path):
     print(f"Successfully compiled PDF: {pdf_path}")
 
 if __name__ == "__main__":
-    src_md = "reports/CardioAI_Comprehensive_Audit_Report.md"
-    dest_pdf = "reports/CardioAI_Comprehensive_Audit_Report.pdf"
+    src_md = "reports/Heartbreaker_Comprehensive_Audit_Report.md"
+    dest_pdf = "reports/Heartbreaker_Comprehensive_Audit_Report.pdf"
     compile_md_to_pdf(src_md, dest_pdf)

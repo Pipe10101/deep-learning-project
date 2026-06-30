@@ -1,0 +1,13 @@
+# CardioAI — FVJ Health-Tech brand theme
+# Drives native Streamlit widgets (sliders, selectboxes, toggles) so they
+# match the dark MedTech palette instead of the default red accent.
+[theme]
+base = "dark"
+primaryColor = "#22d3ee"          # cyan accent (sliders, focus rings, active states)
+backgroundColor = "#0b1120"        # app canvas
+secondaryBackgroundColor = "#0f172a"  # sidebar / widget surfaces
+textColor = "#f1f5f9"
+font = "sans serif"
+
+[server]
+headless = true

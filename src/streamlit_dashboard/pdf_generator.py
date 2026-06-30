@@ -7,7 +7,7 @@ class PDFReport(FPDF):
     def header(self):
         self.set_font('Helvetica', 'B', 15)
         self.set_text_color(0, 188, 212) # Cyan
-        self.cell(0, 10, 'FVJ Health-Tech | CardioAI(TM)', 0, 1, 'C')
+        self.cell(0, 10, 'FVJ Health-Tech | Heartbreaker(TM)', 0, 1, 'C')
         self.set_font('Helvetica', 'I', 10)
         self.set_text_color(150, 150, 150)
         self.cell(0, 10, 'Automated Neural Network Clinical Report', 0, 1, 'C')
@@ -25,7 +25,7 @@ def safe_text(txt):
 def generate_pdf_report(patient_data, chart_bytes, predictions, thresholds, classes, verdict_title, verdict_text):
     pdf = PDFReport()
     pdf.set_author('Felipe de Leon')
-    pdf.set_title('CardioAI ECG Diagnostic Report')
+    pdf.set_title('Heartbreaker ECG Diagnostic Report')
     pdf.add_page()
     
     # Patient Context

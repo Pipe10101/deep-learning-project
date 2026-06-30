@@ -1,14 +1,14 @@
-# CardioAI™: Comprehensive Technical Audit & Validation Report
+# Heartbreaker™: Comprehensive Technical Audit & Validation Report
 **Author:** Felipe de Leon
 **Date:** June 14, 2026
-**Target:** CardioAI ECG Diagnostic Framework
+**Target:** Heartbreaker ECG Diagnostic Framework
 **Status:** Internally validated (PTB-XL, patient-disjoint OOF). **Not externally validated — ready to proceed to external-cohort testing.**
 
 ---
 
 > [!IMPORTANT]
 > **Executive Summary:**
-> This document presents the end-to-end internal technical audit of the CardioAI pipeline. Every component has been executed, stress-tested, and validated out-of-fold on a single source (PTB-XL). By transitioning from a deprecated 2D visual layout to raw 1D physiological waveforms, resolving subtle data leaks (workflow proxies, axis-report provenance, a fold-global imputer), and strictly isolating preprocessors within patient-disjoint validation loops, CardioAI has reached a state of high methodological rigor and internal transparency. **These are internally validated research results on one cohort; external validation and a regulatory pathway remain prerequisites before any clinical claim.**
+> This document presents the end-to-end internal technical audit of the Heartbreaker pipeline. Every component has been executed, stress-tested, and validated out-of-fold on a single source (PTB-XL). By transitioning from a deprecated 2D visual layout to raw 1D physiological waveforms, resolving subtle data leaks (workflow proxies, axis-report provenance, a fold-global imputer), and strictly isolating preprocessors within patient-disjoint validation loops, Heartbreaker has reached a state of high methodological rigor and internal transparency. **These are internally validated research results on one cohort; external validation and a regulatory pathway remain prerequisites before any clinical claim.**
 
 ---
 
@@ -185,7 +185,7 @@ Bootstrap significance testing ($B=500$) on the male–female performance gap.
 
 ## 7. Audit Conclusion & Next Steps
 
-The CardioAI pipeline is internally sound and methodologically verified on PTB-XL. The deprecation of the 2D image formats and the rejection of the multimodal "Heartbreaker" model are justified by the stress tests and leakage audits. **All results are internal, single-source, and not yet externally validated — this is a strong research result, not a cleared clinical system.**
+The Heartbreaker pipeline is internally sound and methodologically verified on PTB-XL. The deprecation of the 2D image formats and the rejection of the multimodal "Heartbreaker" model are justified by the stress tests and leakage audits. **All results are internal, single-source, and not yet externally validated — this is a strong research result, not a cleared clinical system.**
 
 ### Recommended Action Items:
 1. **Lock the unimodal 1D ResNet weights** as the reference production model.

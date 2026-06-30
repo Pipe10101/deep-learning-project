@@ -1,4 +1,4 @@
-# FVJ CardioAI: Executive Project Audit
+# FVJ Heartbreaker: Executive Project Audit
 **Date:** June 13, 2026
 **Auditor:** Felipe de Leon
 **Target:** Project Methodology, Data Integrity, Model Validation, and Clinical Readiness
@@ -6,7 +6,7 @@
 ---
 
 > [!IMPORTANT]
-> **Executive Summary:** The CardioAI project has undergone a strict architectural and methodological audit. Historical documentation contained hyperbolic claims ("SaMD regulatory ready") and highlighted a secondary "Multi-Heartbreaker" model that lacked statistical justification. These have been surgically purged. The project is now scientifically rigorous, clinically honest, and built entirely on a solid foundation of 1D ECG physiological data.
+> **Executive Summary:** The Heartbreaker project has undergone a strict architectural and methodological audit. Historical documentation contained hyperbolic claims ("SaMD regulatory ready") and highlighted a secondary multimodal fusion model that lacked statistical justification. These have been surgically purged. The project is now scientifically rigorous, clinically honest, and built entirely on a solid foundation of 1D ECG physiological data.
 
 ## 1. Data Integrity & Methodology Audit
 
@@ -50,4 +50,4 @@
 2. **Quality Management:** A formal ISO 13485 Quality Management System (QMS) must be established before any FDA 510(k) pathway is initiated.
 
 ## 4. Final Conclusion
-The FVJ CardioAI prototype is an exceptionally engineered proof-of-concept. By removing marketing hype and embracing the strict reality of the data (rejecting the multimodal architecture in favor of the raw physiological baseline), the project has transitioned from a standard academic exercise to a highly credible, production-ready framework. It is fully prepared for the External Validation phase.
+The FVJ Heartbreaker prototype is an exceptionally engineered proof-of-concept. By removing marketing hype and embracing the strict reality of the data (rejecting the multimodal architecture in favor of the raw physiological baseline), the project has transitioned from a standard academic exercise to a highly credible, production-ready framework. It is fully prepared for the External Validation phase.

@@ -829,7 +829,6 @@ st.markdown(f"""
         <div class="banner-content">
             {logo_html}
             <div style="min-width: 0;">
-                <div class="banner-eyebrow">FVJ Health-Tech</div>
                 <h1 class="banner-title">Heartbreaker&trade;</h1>
                 <p class="banner-sub">Proactive diagnostic intelligence on raw 12-lead physiological waveforms.</p>
             </div>
